@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>🌅</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,600&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#020008}
+body{font-family:'DM Sans',sans-serif;color:#fff}
+
+#sky{position:fixed;inset:0;z-index:0}
+
+.music-btn{
+  position:fixed;top:max(1.2rem,env(safe-area-inset-top));right:max(1.2rem,env(safe-area-inset-right));z-index:100;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:99px;padding:.45rem 1rem;
+  color:rgba(255,255,255,.6);font-size:.75rem;letter-spacing:.1em;
+  cursor:pointer;backdrop-filter:blur(10px);
+  display:flex;align-items:center;gap:.5rem;
+  transition:background .3s;
+}
+.music-btn:hover{background:rgba(255,255,255,.14)}
+.mbars{display:flex;align-items:flex-end;gap:2px;height:12px}
+.mbar{width:3px;background:#ffcf72;border-radius:1px;height:3px;transition:height .1s}
+.mbar.on{animation:mb var(--d,.5s) ease-in-out infinite alternate}
+@keyframes mb{to{height:12px}}
+
+#overlay{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(1rem,5vw,2rem) clamp(1rem,5vw,1.5rem);text-align:center;pointer-events:none;
+}
+
+.phase-block{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(1rem,5vw,2rem) clamp(1rem,5vw,1.5rem);text-align:center;
+  opacity:0;transition:opacity 1.4s ease;pointer-events:none;
+}
+.phase-block.visible{opacity:1;pointer-events:auto}
+
+.night-title{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(1rem,5vw,1.3rem);letter-spacing:.08em;
+  color:rgba(200,180,255,.6);margin-bottom:.6rem;
+}
+.night-msg{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(1.6rem,8vw,2.6rem);line-height:1.35;
+  color:rgba(230,210,255,.85);max-width:320px;
+}
+
+.dawn-icon{font-size:3rem;margin-bottom:1rem;animation:iconBounce 2s ease-in-out infinite}
+@keyframes iconBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.dawn-title{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(2.2rem,11vw,4rem);line-height:1;
+  background:linear-gradient(135deg,#ffcf72,#ff9ec8,#ffeaa0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:.6rem;
+}
+.dawn-name{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;
+  font-size:clamp(3rem,14vw,5.5rem);line-height:.95;letter-spacing:-.02em;
+  background:linear-gradient(135deg,#ff9ec8,#ffcf72,#ffa0d0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(255,180,100,.3));
+}
+
+.card{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:28px;
+  padding:clamp(1.2rem,5vw,2rem) clamp(1rem,5vw,1.6rem);
+  backdrop-filter:blur(24px);
+  max-width:min(340px,90vw);width:100%;
+  box-shadow:0 8px 40px rgba(255,160,100,.1);
+}
+.card-top{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,220,150,.45);margin-bottom:1rem}
+.card-msg{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(1.05rem,4.5vw,1.25rem);line-height:1.8;
+  color:rgba(255,245,230,.85);margin-bottom:1.2rem;
+}
+.card-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,200,120,.3),transparent);margin-bottom:1.2rem}
+.card-sign{font-size:.82rem;color:rgba(255,200,150,.5);letter-spacing:.1em}
+.card-sign span{color:#ffcf72}
+
+.sun-wrap{position:fixed;bottom:-20%;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none}
+.sun{
+  width:min(380px,110vw);height:min(380px,110vw);border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#fff7e0 0%,#ffcf40 20%,#ff9a00 50%,transparent 70%);
+  opacity:0;transform:translateY(60%);
+  transition:opacity 3s ease, transform 3s cubic-bezier(.16,1,.3,1);
+  filter:blur(2px);
+}
+.sun.risen{opacity:.7;transform:translateY(0%)}
+.sun-glow{
+  position:absolute;inset:-30%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,180,50,.18) 0%,transparent 65%);
+  animation:glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+.horizon{
+  position:fixed;bottom:0;left:0;right:0;height:35%;z-index:1;
+  background:linear-gradient(to top,rgba(255,120,50,.0),transparent);
+  transition:background 3s ease;pointer-events:none;
+}
+.horizon.lit{background:linear-gradient(to top,rgba(255,140,60,.18),rgba(255,180,80,.08),transparent)}
+
+.fp{position:fixed;font-size:.9rem;pointer-events:none;z-index:5;opacity:0;animation:fpFloat var(--ft,8s) ease-in-out infinite var(--fd,0s)}
+@keyframes fpFloat{
+  0%{opacity:0;transform:translateY(0) translateX(0)}
+  20%{opacity:.6}80%{opacity:.4}
+  100%{opacity:0;transform:translateY(-180px) translateX(var(--fx,20px))}
+}
+
+#hint{
+  position:fixed;bottom:max(2rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:20;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);opacity:0;transition:opacity 1s;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+}
+.hint-arrow{width:1px;height:28px;background:linear-gradient(to bottom,transparent,rgba(255,200,120,.4));animation:arrowPulse 2s ease-in-out infinite}
+@keyframes arrowPulse{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:1;transform:scaleY(1)}}
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<div class="sun-wrap"><div class="sun" id="sun"><div class="sun-glow"></div></div></div>
+<div class="horizon" id="horizon"></div>
+
+<div class="fp" style="left:10%;bottom:20%;--ft:9s;--fd:1s;--fx:30px">🌸</div>
+<div class="fp" style="left:80%;bottom:15%;--ft:7s;--fd:3s;--fx:-20px">✨</div>
+<div class="fp" style="left:30%;bottom:10%;--ft:8s;--fd:0s;--fx:15px">🌺</div>
+<div class="fp" style="left:60%;bottom:25%;--ft:10s;--fd:2s;--fx:-25px">💫</div>
+<div class="fp" style="left:50%;bottom:5%;--ft:6s;--fd:4s;--fx:10px">🌼</div>
+<div class="fp" style="left:20%;bottom:30%;--ft:11s;--fd:1.5s;--fx:-15px">🦋</div>
+
+<button class="music-btn" id="musicBtn">
+  <span id="micon">▶</span>
+  <div class="mbars">
+    <div class="mbar" style="--d:.45s"></div>
+    <div class="mbar" style="--d:.6s;animation-delay:.1s"></div>
+    <div class="mbar" style="--d:.38s;animation-delay:.2s"></div>
+    <div class="mbar" style="--d:.52s;animation-delay:.05s"></div>
+  </div>
+  <span>Zunset</span>
+</button>
+
+<audio id="bgMusic" loop><source src="lover.mp3" type="audio/mpeg"></audio>
+
+<div class="phase-block visible" id="phase1">
+  <p class="night-title">✦ mientras dormías ✦</p>
+  <p class="night-msg">Las estrellas te cuidaron toda la noche, linda 😊🌸</p>
+</div>
+
+<div class="phase-block" id="phase2">
+  <div class="dawn-icon">🌅</div>
+  <p class="dawn-title">Buenos días,</p>
+  <p class="dawn-name">Hermosa</p>
+</div>
+
+<div class="phase-block" id="phase3">
+  <div class="card">
+    <div class="card-top">✦ un mensaje para ti en este día 😁 ✦</div>
+    <p class="card-msg">
+      Que este día te traiga todo lo que mereces: sonrisas, paz, y momentos que te recuerden lo especial que eres.
+      Hoy y siempre, que te vaya increíble princesa. 🌹
+    </p>
+    <div class="card-divider"></div>
+    <p class="card-sign">con mucho cariño para <span>ti nena ☺️</span> 💛</p>
+  </div>
+</div>
+
+<div id="hint"><span>toca para volver a ver</span><div class="hint-arrow"></div></div>
+
+<script>
+const cvs = document.getElementById('sky');
+const ctx = cvs.getContext('2d');
+cvs.width = innerWidth; cvs.height = innerHeight;
+addEventListener('resize', () => { cvs.width = innerWidth; cvs.height = innerHeight; });
+
+const stars = Array.from({length: 180}, () => ({
+  x: Math.random() * innerWidth,
+  y: Math.random() * innerHeight * .85,
+  r: Math.random() * 1.4 + .3,
+  a: Math.random(),
+  speed: Math.random() * .02 + .005,
+  twinkleDir: Math.random() > .5 ? 1 : -1,
+}));
+
+const shoots = [];
+function spawnShoot() {
+  if (skyPhase > 1) return;
+  shoots.push({
+    x: Math.random() * innerWidth * .6 + innerWidth * .1,
+    y: Math.random() * innerHeight * .3,
+    len: 80 + Math.random() * 100,
+    vx: 4 + Math.random() * 3,
+    vy: 2 + Math.random() * 2,
+    life: 1, a: .9
+  });
+}
+setInterval(spawnShoot, 2800);
+
+let skyPhase = 0; 
+let skyTransition = 0; 
+
+function getSkyColor() {
+  const t = skyTransition;
+  const nr=2,ng=0,nb=8;
+  const dr=255,dg=120,db=50;
+  const mr=30,mg=60,mb=120;
+  if(t < .5){
+    const p = t*2;
+    return `rgb(${lerp(nr,dr,p)},${lerp(ng,dg,p)},${lerp(nb,db,p)})`;
+  } else {
+    const p = (t-.5)*2;
+    return `rgb(${lerp(dr,mr,p)},${lerp(dg,mg,p)},${lerp(db,mb,p)})`;
+  }
+}
+function lerp(a,b,t){return Math.round(a+(b-a)*t)}
+
+function drawSky() {
+  cvs.style.background = getSkyColor();
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+
+  const starAlpha = Math.max(0, 1 - skyTransition * 1.5);
+
+  stars.forEach(s => {
+    s.a += s.speed * s.twinkleDir;
+    if (s.a >= 1 || s.a <= .1) s.twinkleDir *= -1;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,255,${s.a * starAlpha})`;
+    ctx.fill();
+    if (s.r > 1) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r*3, 0, Math.PI*2);
+      const g = ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*3);
+      g.addColorStop(0, `rgba(200,200,255,${.15*starAlpha})`);
+      g.addColorStop(1,'transparent');
+      ctx.fillStyle=g; ctx.fill();
+    }
+  });
+
+  shoots.forEach((sh,i) => {
+    if(sh.life <= 0){shoots.splice(i,1);return}
+    sh.x += sh.vx; sh.y += sh.vy; sh.life -= .04;
+    ctx.beginPath();
+    ctx.moveTo(sh.x, sh.y);
+    ctx.lineTo(sh.x - sh.vx * sh.len/sh.vx, sh.y - sh.vy * sh.len/sh.vx);
+    const g = ctx.createLinearGradient(sh.x,sh.y,sh.x-sh.len,sh.y-sh.vy*sh.len/sh.vx);
+    g.addColorStop(0,`rgba(255,255,255,${sh.life * starAlpha})`);
+    g.addColorStop(1,'transparent');
+    ctx.strokeStyle=g; ctx.lineWidth=1.5; ctx.stroke();
+  });
+
+  if (skyTransition > 0) {
+    const h = cvs.height;
+    const dawnH = h * .5 * skyTransition;
+    const dg = ctx.createLinearGradient(0, h, 0, h - dawnH);
+    dg.addColorStop(0, `rgba(255,120,40,${skyTransition * .35})`);
+    dg.addColorStop(.4, `rgba(255,180,80,${skyTransition * .18})`);
+    dg.addColorStop(1,'transparent');
+    ctx.fillStyle=dg; ctx.fillRect(0,0,cvs.width,cvs.height);
+  }
+
+  requestAnimationFrame(drawSky);
+}
+drawSky();
+
+const p1 = document.getElementById('phase1');
+const p2 = document.getElementById('phase2');
+const p3 = document.getElementById('phase3');
+const sun = document.getElementById('sun');
+const horizon = document.getElementById('horizon');
+const hint = document.getElementById('hint');
+const fps = document.querySelectorAll('.fp');
+
+function setPhase(n) {
+  [p1,p2,p3].forEach((el,i) => el.classList.toggle('visible', i === n));
+}
+
+
+
+setTimeout(() => {
+  skyPhase = 1;
+  let t = 0;
+  const iv = setInterval(() => {
+    t += .005;
+    skyTransition = Math.min(t, 1);
+    if (t >= 1) { skyPhase = 2; clearInterval(iv); }
+  }, 30);
+
+  setTimeout(() => sun.classList.add('risen'), 400);
+  setTimeout(() => horizon.classList.add('lit'), 400);
+
+  setTimeout(() => setPhase(1), 800);
+
+  setTimeout(() => fps.forEach(f => { f.style.opacity='1' }), 1200);
+
+  setTimeout(() => {
+    setPhase(2);
+    setTimeout(() => { hint.style.opacity='1' }, 1800);
+  }, 4000);
+
+}, 3200);
+
+document.addEventListener('click', e => {
+  if (e.target.closest('#musicBtn')) return;
+  if (hint.style.opacity === '1') {
+    hint.style.opacity='0';
+    skyTransition = 0; skyPhase = 0;
+    sun.classList.remove('risen');
+    horizon.classList.remove('lit');
+    fps.forEach(f => f.style.opacity='0');
+    setPhase(0);
+    setTimeout(() => {
+      skyPhase = 1;
+      let t2 = 0;
+      const iv2 = setInterval(() => {
+        t2 += .005; skyTransition = Math.min(t2,1);
+        if(t2>=1){skyPhase=2;clearInterval(iv2)}
+      },30);
+      setTimeout(()=>sun.classList.add('risen'),400);
+      setTimeout(()=>horizon.classList.add('lit'),400);
+      setTimeout(()=>setPhase(1),800);
+      setTimeout(()=>fps.forEach(f=>f.style.opacity='1'),1200);
+      setTimeout(()=>{setPhase(2);setTimeout(()=>hint.style.opacity='1',1800)},4000);
+    }, 3200);
+    setPhase(0);
+  }
+});
+
+const audio = document.getElementById('bgMusic');
+const mbars = document.querySelectorAll('.mbar');
+let playing = false;
+document.getElementById('musicBtn').addEventListener('click', () => {
+  playing = !playing;
+  playing ? audio.play() : audio.pause();
+  document.getElementById('micon').textContent = playing ? '⏸' : '▶';
+  mbars.forEach(b => b.classList.toggle('on', playing));
+});
+</script>
+</body>
+</html>
